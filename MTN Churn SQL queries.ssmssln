@@ -1,19 +1,91 @@
-﻿
-Microsoft Visual Studio Solution File, Format Version 12.00
-# SQL Server Management Studio Solution File, Format Version 20.00
-VisualStudioVersion = 15.0.28307.421
-MinimumVisualStudioVersion = 10.0.40219.1
-Global
-	GlobalSection(SolutionConfigurationPlatforms) = preSolution
-		Default|Default = Default|Default
-	EndGlobalSection
-	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{9D731F25-A43A-438C-83A6-5131EC55FE06}.Default|Default.ActiveCfg = Default
-	EndGlobalSection
-	GlobalSection(SolutionProperties) = preSolution
-		HideSolutionNode = FALSE
-	EndGlobalSection
-	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {A171ED22-0F93-4A97-9B33-0100F8C82A66}
-	EndGlobalSection
-EndGlobal
+Project Objective
+--To analyze customer behavious and revenue trends, and identity factors associated with customber churn.
+
+--PROJECT QUERIES
+--1). Data Understanding (Summary of data)
+--Total number of customers
+SELECT count(*) as Totalcustomers FROM [MTN Database].[dbo].[mtn_customer_churn];
+
+--Number of churned Vs active customers
+SELECT Customer_Churn_Status, count(*) as Count FROM [MTN Database].[dbo].[mtn_customer_churn]
+GROUP BY Customer_Churn_Status;
+---Note!!! "No" = 0 OR ACTIVE and "Yes" = 1 OR INACTIVE
+
+-- Subscription plan distribution
+SELECT Subscription_Plan, Count(*) as Subscribers FROM [MTN Database].[dbo].[mtn_customer_churn]
+GROUP BY Subscription_Plan;
+
+
+-- 2). CUSTOMER REVENUE ANALYSIS
+--Total revenue generated
+SELECT SUM(Total_Revenue) as  Total_Revenue FROM [MTN Database].[dbo].[mtn_customer_churn];
+
+-- Total Revenue per State
+SELECT State, Sum(Total_Revenue) as StateRevenue
+FROM [MTN Database].[dbo].[mtn_customer_churn]
+GROUP BY State
+ORDER BY StateRevenue DESC;
+
+-- Top 5 highest Paying customers
+SELECT Full_name, Total_Revenue  FROM [MTN Database].[dbo].[mtn_customer_churn]
+ORDER BY Total_Revenue DESC 
+OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY;
+
+
+--- TOP 5 HIGHEST PAYING AGE GROUP
+SELECT Age, Total_Revenue
+FROM [MTN Database].[dbo].[mtn_customer_churn]
+Order by Total_Revenue DESC;
+
+SELECT Age,Total_Revenue
+FROM [MTN Database].[dbo].[mtn_customer_churn]
+
+---3). CHURN ANALYSIS
+--churn rate
+SELECT 
+COUNT(CASE WHEN Customer_churn_status = '1' then 1 END)* 100.0/ COUNT(*) as Churn_rate
+ FROM [MTN Database].[dbo].[mtn_customer_churn];
+ --NOTE!!! "No" = 0 and "Yes" = 1
+
+ --- MOST COMMON REASONS FOR CHURN
+ SELECT Reasons_for_churn,
+ count(*) as count FROM [MTN Database].[dbo].[mtn_customer_churn]
+ where Customer_churn_status = '1'
+ GROUP BY Reasons_for_churn
+ ORDER BY Count DESC;
+  --NOTE!!! "No" = 0 and "Yes" = 1
+
+  --- CHURN RATE BY SUBSCRIPTION PLAN
+  SELECT Subscription_plan,
+  count(CASE WHEN Customer_churn_status = '1' THEN 1 END) * 100.0/ COUNT(*) AS 
+  Plan_churn_rate FROM [MTN Database].[dbo].[mtn_customer_churn]
+  GROUP BY Subscription_Plan;
+
+  ------4). BEHAVIOUR ANALYSIS
+  ---Satisfaction by MTN device
+  SELECT MTN_Device, AVG(Satisfaction_Rate) as AvgSatifaction
+  FROM [MTN Database].[dbo].[mtn_customer_churn]
+  GROUP BY MTN_Device
+  ORDER BY AvgSatifaction DESC;
+
+  ----Satisafation by subscription plan
+  SELECT Subscription_plan, AVG(Satisfaction_Rate) AS AVGSatisfaction
+  FROM [MTN Database].[dbo].[mtn_customer_churn]
+  GROUP BY Subscription_Plan
+  ORDER BY AvgSatisfaction DESC;
+
+
+  -- RELATIONSHIP BETWEEN DATA USUAGE AND CHURN
+  SELECT Customer_Churn_Status,
+  AVG(Data_Usage) as AvgDataUsage
+  FROM [MTN Database].[dbo].[mtn_customer_churn]
+  GROUP BY Customer_Churn_Status;
+  --NOTE!!! "No" = 0 and "Yes" = 1
+
+  ---- TENURE VS CHURN
+  SELECT Customer_Churn_status,
+AVG(Customer_Tenure_in_Months) as AvgTenure
+ FROM [MTN Database].[dbo].[mtn_customer_churn]
+ GROUP BY Customer_Churn_Status;
+  --NOTE!!! "No" = 0 and "Yes" = 1
+
